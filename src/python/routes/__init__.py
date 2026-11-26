@@ -15,8 +15,10 @@ def setup_routes(app):
     from .log_routes import setup_log_routes
     from .ui_routes import setup_ui_routes
     from .auth_routes import setup_auth_routes
+    from .key_routes import routes as key_routes
 
     setup_auth_routes(app)
+    app.add_routes(key_routes)
     setup_query_routes(app)
     setup_history_routes(app)
     setup_batch_routes(app)

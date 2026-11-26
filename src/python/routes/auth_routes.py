@@ -5,6 +5,7 @@ from middlewares import jsondump, wj
 from auth import (
     COOKIE_NAME,
     auth_enabled,
+    keys_ready,
     authenticate,
     create_token,
     resolve_user,
@@ -24,6 +25,7 @@ async def auth_status(request):
         "code": 200,
         "data": {
             "enable": enabled,
+            "keys_ready": keys_ready(),
             "authenticated": (not enabled) or bool(user),
             "username": user,
         },

@@ -1,3 +1,4 @@
+mod api_keys;
 mod auth;
 mod beian;
 mod captcha;
@@ -255,8 +256,9 @@ async fn main() -> anyhow::Result<()> {
 
             let cors = CorsLayer::new()
                 .allow_origin(Any)
-                .allow_methods([Method::GET, Method::POST, Method::OPTIONS, Method::DELETE])
-                .allow_headers(Any);
+                .allow_methods([Method::GET, Method::POST, Method::PUT, Method::OPTIONS, Method::DELETE])
+                .expose_headers(["x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset", "x-ratelimit-daily-limit", "x-ratelimit-daily-remaining", "x-ratelimit-daily-reset", "retry-after"].map(header::HeaderName::from_static))
+                .allow_headers(tower_http::cors::AllowHeaders::mirror_request());
 
             let server_header = SetResponseHeaderLayer::overriding(
                 header::SERVER,

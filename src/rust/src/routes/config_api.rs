@@ -64,7 +64,7 @@ async fn get_config(State(state): State<AppState>) -> Json<Value> {
             },
             "auth": {
                 "enable": cfg.auth.enable,
-                "secret": cfg.auth.secret,
+                "secret": "",
                 "session_hours": cfg.auth.session_hours,
                 "users": cfg.auth.users.iter().map(|u| json!({
                     "username": u.username,
@@ -133,6 +133,9 @@ fn build_config_from_json(data: &Value, old: &AppConfig) -> Result<AppConfig, St
     let mut base = serde_json::to_value(old).map_err(|e| e.to_string())?;
     merge_json(&mut base, data);
     let mut cfg: AppConfig = serde_json::from_value(base).map_err(|e| e.to_string())?;
+    if cfg.auth.secret.is_empty() {
+        cfg.auth.secret = old.auth.secret.clone();
+    }
 
     if let Some(Value::String(u)) = data.pointer("/proxy/tunnel/url") {
         cfg.proxy.tunnel.url = if u.is_empty() {

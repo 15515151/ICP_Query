@@ -18,6 +18,10 @@ if config.system.web_ui:
         response = aiohttp_jinja2.render_template("index.html", request, {})
         return response
 
+    @routes.get('/tools')
+    async def tools(request):
+        return aiohttp_jinja2.render_template('tools.html', request, {})
+
 
 def setup_ui_routes(app):
     """注册UI路由"""

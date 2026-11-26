@@ -14,6 +14,7 @@ wheels/
 *.dist
 logs/
 src/rust/target/
+src/web/target/
 src/rust/*.db
 build/
 

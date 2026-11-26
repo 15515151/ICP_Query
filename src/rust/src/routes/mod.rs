@@ -2,6 +2,7 @@ mod auth_api;
 mod batch;
 mod config_api;
 mod history;
+mod keys;
 mod logs;
 pub mod query;
 mod ui;
@@ -14,6 +15,7 @@ use axum::Router;
 pub fn router(state: AppState) -> Router {
     Router::new()
         .merge(auth_api::routes())
+        .merge(keys::routes())
         .merge(query::routes())
         .merge(batch::routes())
         .merge(history::routes())

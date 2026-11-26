@@ -5,6 +5,7 @@ from datetime import datetime
 from mlog import logger
 import os
 import threading
+from api_keys import ApiKeys, init_api_keys
 
 
 class Database:
@@ -12,6 +13,7 @@ class Database:
 
     def __init__(self, db_path="icp_history.db"):
         self.db_path = db_path
+        self.api_keys = ApiKeys(self._get_connection)
         self._lock = threading.Lock()  # Bug 1 修复：添加线程锁
         self.init_db()
 
@@ -27,6 +29,7 @@ class Database:
         try:
             conn = self._get_connection()
             cursor = conn.cursor()
+            init_api_keys(conn)
 
             # 创建历史记录表
             cursor.execute('''

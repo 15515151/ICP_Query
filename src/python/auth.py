@@ -22,6 +22,11 @@ def auth_enabled() -> bool:
     return bool(a and getattr(a, "enable", False))
 
 
+def keys_ready() -> bool:
+    secret = getattr(_auth_cfg(), 'secret', None) or ''
+    return auth_enabled() and secret.strip() not in ('', 'change-me')
+
+
 def _secret() -> bytes:
     a = _auth_cfg()
     secret = (getattr(a, "secret", None) or "change-me").encode("utf-8")
@@ -125,7 +130,7 @@ def is_public_path(path: str, method: str = "GET") -> bool:
     if path in ("/api/auth/login", "/api/auth/status"):
         return True
     # 放行首页 HTML，由前端根据 /api/auth/status 展示登录框
-    if path in ("/", "") and method.upper() == "GET":
+    if path in ("/", "", "/tools") and method.upper() == "GET":
         return True
     return False
 

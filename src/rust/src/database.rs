@@ -23,7 +23,7 @@ impl Database {
         Ok(db)
     }
 
-    fn connect(&self) -> Result<Connection> {
+    pub(crate) fn connect(&self) -> Result<Connection> {
         let conn = Connection::open(&self.path).context("打开 SQLite 失败")?;
         conn.busy_timeout(std::time::Duration::from_secs(30))?;
         Ok(conn)
@@ -31,7 +31,8 @@ impl Database {
 
     fn init_db(&self) -> Result<()> {
         let _g = self.lock.lock();
-        let conn = self.connect()?;
+        let mut conn = self.connect()?;
+        crate::api_keys::init_key_store(&mut conn)?;
         conn.execute_batch(
             r#"
             CREATE TABLE IF NOT EXISTS search_history (

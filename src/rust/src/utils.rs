@@ -27,7 +27,7 @@ pub fn find_project_root() -> std::path::PathBuf {
         std::path::PathBuf::from("../../.."),
     ];
     for p in &candidates {
-        if p.join("templates").exists() || p.join("config.yml").exists() {
+        if p.join("templates").is_dir() && p.join("static").is_dir() {
             return p.clone();
         }
     }

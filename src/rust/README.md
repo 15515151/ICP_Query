@@ -11,6 +11,8 @@ Python `ymicp` / `icpApi` 的 Rust 重写，功能对齐：
 
 ## 构建
 
+不自行编译时，从[本 fork 的 GitHub Releases](https://github.com/15515151/ICP_Query/releases) 下载 Linux 或 Windows 的 Rust 二进制包。[GHCR 镜像](../../README.md#ghcr-镜像部署)运行的是 Python 后端。
+
 ```bash
 cd src/rust
 cargo build --release

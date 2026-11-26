@@ -1,4 +1,4 @@
-use crate::auth::{authenticate, auth_enabled, create_token, verify_token, COOKIE_NAME};
+use crate::auth::{authenticate, auth_enabled, create_token, keys_ready, verify_token, COOKIE_NAME};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::http::{header, HeaderMap, StatusCode};
@@ -20,7 +20,7 @@ async fn auth_status(State(state): State<AppState>, headers: HeaderMap) -> Json<
     if !enabled {
         return Json(json!({
             "code": 200,
-            "data": { "enable": false, "authenticated": true, "username": null }
+            "data": { "enable": false, "keys_ready": false, "authenticated": true, "username": null }
         }));
     }
     let req_like = fake_extract(&headers);
@@ -29,6 +29,7 @@ async fn auth_status(State(state): State<AppState>, headers: HeaderMap) -> Json<
         "code": 200,
         "data": {
             "enable": true,
+            "keys_ready": keys_ready(&cfg),
             "authenticated": user.is_some(),
             "username": user,
         }

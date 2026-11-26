@@ -35,7 +35,7 @@ def _auth_config_public():
         })
     return {
         "enable": bool(getattr(a, "enable", False)) if a else False,
-        "secret": getattr(a, "secret", "change-me") if a else "change-me",
+        "secret": "",
         "session_hours": int(getattr(a, "session_hours", 72) or 72) if a else 72,
         "users": users_out,
     }

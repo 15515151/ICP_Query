@@ -1,7 +1,10 @@
+use crate::api_keys::{problem, KeyQuery};
 use crate::beian::Beian;
 use crate::state::AppState;
 use crate::utils::is_valid_url;
-use axum::extract::{Path, Query, State};
+use axum::extract::{Extension, Path, Query, State};
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::Deserialize;
@@ -173,9 +176,11 @@ pub async fn do_query(
 
 async fn query_get(
     State(state): State<AppState>,
+    key: Option<Extension<KeyQuery>>,
     Path(path): Path<String>,
     Query(q): Query<QueryParams>,
-) -> Json<Value> {
+) -> Response {
+    if key.is_some() && q.proxy.is_some() { return problem(StatusCode::FORBIDDEN, "API 密钥不允许指定出口"); }
     let search = q.search.unwrap_or_default();
     Json(
         do_query(
@@ -187,14 +192,16 @@ async fn query_get(
             q.proxy.as_deref(),
         )
         .await,
-    )
+    ).into_response()
 }
 
 async fn query_post(
     State(state): State<AppState>,
+    key: Option<Extension<KeyQuery>>,
     Path(path): Path<String>,
     Json(body): Json<QueryBody>,
-) -> Json<Value> {
+) -> Response {
+    if key.is_some() && body.proxy.is_some() { return problem(StatusCode::FORBIDDEN, "API 密钥不允许指定出口"); }
     let search = body.search.unwrap_or_default();
     Json(
         do_query(
@@ -206,7 +213,7 @@ async fn query_post(
             body.proxy.as_deref(),
         )
         .await,
-    )
+    ).into_response()
 }
 
 pub fn routes() -> Router<AppState> {

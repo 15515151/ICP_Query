@@ -7,6 +7,14 @@ use axum::Router;
 use tower_http::services::ServeDir;
 
 async fn index(State(state): State<AppState>) -> Response {
+    template(&state, "index.html")
+}
+
+async fn tools(State(state): State<AppState>) -> Response {
+    template(&state, "tools.html")
+}
+
+fn template(state: &AppState, filename: &str) -> Response {
     if !state.config.read().system.web_ui {
         return (
             StatusCode::NOT_FOUND,
@@ -18,7 +26,7 @@ async fn index(State(state): State<AppState>) -> Response {
             .into_response();
     }
 
-    let template_path = state.project_root.join("templates").join("index.html");
+    let template_path = state.project_root.join("templates").join(filename);
     match std::fs::read_to_string(&template_path) {
         Ok(html) => Html(html).into_response(),
         Err(_) => (
@@ -31,7 +39,7 @@ async fn index(State(state): State<AppState>) -> Response {
 
 pub fn routes(state: &AppState) -> Router<AppState> {
     let static_dir = state.project_root.join("static");
-    let mut router = Router::new().route("/", get(index));
+    let mut router = Router::new().route("/", get(index)).route("/tools", get(tools));
 
     if static_dir.exists() {
         router = router.nest_service("/static", ServeDir::new(static_dir));

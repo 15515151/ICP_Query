@@ -46,11 +46,12 @@ async def geturl(request):
         pageSize = data.get("pageSize")
         proxy = data.get("proxy")
 
-    if not not any(appname.endswith(suffix) for suffix in config.risk_avoidance.prohibit_suffix):
-        return wj({"code": 405,"message":"不允许的查询内容"})
-
-    if not appname:
+    if request.get('api_key_query') and proxy is not None:
+        return wj({'code': 403, 'message': 'API 密钥不允许指定出口'}, status=403)
+    if not isinstance(appname, str) or not appname.strip():
         return wj({"code":101,"msg":"参数错误,请指定search参数"})
+    if any(appname.endswith(suffix) for suffix in config.risk_avoidance.prohibit_suffix):
+        return wj({"code": 405,"message":"不允许的查询内容"})
     
     if proxy is not None:
         logger.info(f"使用指定代理：{proxy}")
